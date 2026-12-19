@@ -1,0 +1,247 @@
+% 深圳大学实验报告 —— 项目三：Web 开发个人博客
+% 编译方式：Overleaf + XeLaTeX
+\documentclass[a4paper,12pt]{article}
+
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\setCJKmainfont{Noto Serif CJK SC}
+
+\usepackage{geometry}
+\geometry{left=0.85in, right=0.85in, top=0.8in, bottom=0.8in}
+
+\usepackage{graphicx}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{calc, positioning, arrows.meta}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\setlist{nosep, leftmargin=1.6em, itemsep=1pt, parsep=0pt}
+\setlength{\parskip}{2pt}
+\setlength{\floatsep}{5pt}
+\setlength{\textfloatsep}{5pt}
+\setlength{\intextsep}{5pt}
+
+\fancyhf{}
+
+\definecolor{codebg}{RGB}{248,248,251}
+\definecolor{codekw}{RGB}{0,82,150}
+\definecolor{codecom}{RGB}{0,120,80}
+\definecolor{codestr}{RGB}{160,55,20}
+\definecolor{gray65}{RGB}{105,105,105}
+
+\lstdefinestyle{pystyle}{
+    language=Python,
+    backgroundcolor=\color{codebg},
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{codekw}\bfseries,
+    commentstyle=\color{codecom}\itshape,
+    stringstyle=\color{codestr},
+    frame=lines, framesep=2pt, rulecolor=\color{gray65},
+    breaklines=true, breakatwhitespace=false,
+    showstringspaces=false,
+    columns=fullflexible, keepspaces=true,
+    aboveskip=3pt, belowskip=3pt,
+}
+\lstset{style=pystyle}
+
+\newcommand{\code}[1]{{\ttfamily\footnotesize #1}}
+
+\begin{document}
+\linespread{0.95}\selectfont
+
+% ============================================================
+% 封面页
+% ============================================================
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    \Huge{\textbf{深 \ 圳 \ 大 \ 学 \ 实 \ 验 \ 报 \ 告}}\\[1.5cm]
+
+    {\Large\textbf{课程名称}\quad\underline{\makebox[8cm][c]{Python程序设计}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{项目名称}}
+\underline{\makebox[8cm][c]{项目三 \ Web 开发个人博客}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{学 \quad \quad 院}}
+\underline{\makebox[8cm][c]{人工智能学院}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{专 \quad \quad 业}}
+\underline{\makebox[8cm][c]{人工智能}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{指导教师}}
+\underline{\makebox[8cm][c]{樊超}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{报 \quad 告 \quad 人}}
+\underline{\makebox[3cm][c]{贾潘}}
+\hspace{0.5cm}
+\textbf{学号}
+\underline{\makebox[3cm][c]{2025681051}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{实验时间}}
+\underline{\makebox[8cm][c]{2026/12/18}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{提交时间}}
+\underline{\makebox[8cm][c]{2026/12/18}}}\\[1.5cm]
+
+    \vfill
+    \Large{\textbf{教务处制}}
+\end{titlepage}
+
+\newpage
+
+% ============================================================
+% 正文
+% ============================================================
+
+\section{任务与页面流}
+
+本项目从零搭一个 Django 个人博客：项目名 \code{Blog}、应用名 \code{blogs}，每篇文章存成 \code{BlogPost}。访客不用登录就能在首页认识作者、按日期读到全部文章和全文；登录用户可以发文、编辑自己的文章，编辑视图在处理表单前先比对登录用户与文章 owner。初始两篇短文由 superuser 在 admin 站点录入，之后用两个账号和一个未登录会话演示访问规则。图~\ref{fig:flow} 是页面流，表~\ref{tab:fields} 是 \code{BlogPost} 的四个字段。
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=6mm,
+    box/.style={draw=black!55, rounded corners=2pt, fill=black!4,
+                font=\scriptsize, align=center, inner sep=3pt, minimum height=9mm},
+    arr/.style={-{Stealth[length=2mm]}, black!55}
+]
+\node[box] (home) {Home \code{/}\\public, all posts by date};
+\node[box, right=of home] (detail) {\code{post/<id>/}\\full text, public};
+\node[box, below=9mm of home] (login) {\code{accounts/login/}\\sign-in required};
+\node[box, right=of login] (new) {\code{new\_post/}\\NewPostForm};
+\node[box, right=of new] (edit) {\code{edit\_post/<id>/}\\EditPostForm, owner check};
+\node[box, below=9mm of edit] (deny) {403 refused\\other account};
+\draw[arr] (home) -- (detail);
+\draw[arr] (home) -- node[left, font=\scriptsize]{add / edit} (login);
+\draw[arr] (login) -- (new);
+\draw[arr] (new) -- node[above, font=\scriptsize]{save, owner = request.user} (edit);
+\draw[arr] (edit) -- node[right, font=\scriptsize]{not owner} (deny);
+\node[font=\scriptsize, black!60] at (6.6,-2.45) {Django 5.2.20 / SQLite; posts and owners persist after reload};
+\end{tikzpicture}
+\caption{Page flow and access checks of the personal blog}
+\label{fig:flow}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{The four fields of one \code{BlogPost} record}
+\label{tab:fields}
+\begin{tabular}{@{}lll@{}}
+\toprule
+字段 & 类型 & 含义 \\
+\midrule
+\code{title} & \code{CharField(200)} & Article heading \\
+\code{text} & \code{TextField()} & Full article \\
+\code{date\_added} & \code{DateTimeField(auto\_now\_add=True)} & When it was created \\
+\code{owner} & \code{ForeignKey(User)} & The user who wrote it \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\code{Meta.ordering = ['-date\_added']} 让首页按日期倒序列出全部文章，模板显示标题、日期和 "Read full text" 入口；文章与 owner 存在 SQLite 里，刷新后仍在。
+
+\section{模型、表单与权限实现}
+
+\textcolor{red}{两个表单在 \code{blogs/forms.py} 中是独立的 \code{ModelForm}}：\code{NewPostForm} 用于发文，\code{EditPostForm} 用 \code{instance=post} 载入原有 \code{title} 和 \code{text} 再更新同一条记录。代码清单~\ref{lst:core} 给出核心实现，源文件里保留了逐步注释。
+
+\begin{lstlisting}[caption={核心实现（models.py / forms.py / views.py 摘录）}, label={lst:core}]
+class BlogPost(models.Model):
+    title = models.CharField(max_length=200)          # Article heading
+    text = models.TextField()                         # Full article
+    date_added = models.DateTimeField(auto_now_add=True)  # When it was created
+    owner = models.ForeignKey(User, on_delete=models.CASCADE)
+
+class NewPostForm(ModelForm):
+    class Meta:
+        model = BlogPost
+        fields = ['title', 'text']
+
+class EditPostForm(ModelForm):
+    class Meta:
+        model = BlogPost
+        fields = ['title', 'text']
+
+@login_required
+def new_post(request):
+    if request.method == 'POST':
+        form = NewPostForm(data=request.POST)
+        if form.is_valid():
+            post = form.save(commit=False)
+            post.owner = request.user
+            post.save()
+            return redirect('blogs:post_detail', post_id=post.id)
+    else:
+        form = NewPostForm()
+    return render(request, 'blogs/new_post.html', {'form': form})
+
+@login_required
+def edit_post(request, post_id):
+    # Check the signed-in user against the post owner before processing the form.
+    post = get_object_or_404(BlogPost, id=post_id)
+    if post.owner != request.user:
+        return render(request, 'blogs/denied.html', {'post': post}, status=403)
+    if request.method == 'POST':
+        form = EditPostForm(instance=post, data=request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('blogs:post_detail', post_id=post.id)
+    else:
+        form = EditPostForm(instance=post)
+    return render(request, 'blogs/edit_post.html', {'form': form, 'post': post})
+\end{lstlisting}
+
+表~\ref{tab:rules} 是作业要求的四种身份与操作，逐个在浏览器里验证过。\code{@login\_required} 负责把未登录访问 \code{new\_post/} 和 \code{edit\_post/} 送到登录页；\textcolor{red}{\code{edit\_post} 里在处理表单之前做 owner 判断}，拒绝他人修改并返回 403 页面，而不是悄悄放行。
+
+\begin{table}[H]
+\centering
+\caption{Access rules demonstrated with two accounts and a signed-out session}
+\label{tab:rules}
+\begin{tabular}{@{}p{2.6cm}p{5.2cm}p{5.2cm}@{}}
+\toprule
+身份 & 操作 & 结果 \\
+\midrule
+Guest & 打开首页读文章 & 全部文章公开 \\
+Guest & 试着新增或编辑 & 跳登录页，Sign-in is required \\
+mina 登录 & 发文后改标题 & 同一篇显示新标题 \\
+kai 登录 & 改 mina 的文章 & 403 拒绝页，The change is refused \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{演示与证据}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.47\textwidth]{evidence_homepage.png}\hfill
+\includegraphics[width=0.47\textwidth]{evidence_login_required.png}
+\\[1mm]
+{\scriptsize (a) 公开首页：自我介绍与带日期的全部文章 \qquad (b) 未登录访问发文跳登录页}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.47\textwidth]{evidence_author_edit.png}\hfill
+\includegraphics[width=0.47\textwidth]{evidence_other_denied.png}
+\\[1mm]
+{\scriptsize (c) 作者保存编辑后的同一篇文章 \qquad (d) 另一账号尝试编辑被拒}
+\end{figure}
+
+四张截图均取自本地 \code{runserver} 运行的网站。先在 admin 站点用 superuser 加两篇短文，再用 \code{mina} 发一篇并把标题改成 "A walk in Litchi Park (revised)"；刷新后标题、日期和 \code{by mina} 仍在，说明文章与 owner 已持久化。换 \code{kai} 登录访问同一篇的 \code{edit\_post/3/}，得到 403 页面，页面写明当前登录用户和文章所属者。
+
+\section{提交信息}
+
+\begin{itemize}
+    \item \textbf{仓库}：\url{https://github.com/jiapanjbd/project3-personal-blog}（Public，\code{main} 分支）；含 Django 源码、\code{requirements.txt} 与带本地运行说明的 \code{README.md}；
+    \item \textbf{运行环境}：Windows 11 / Python 3.13 / Django 5.2.20 / SQLite；\code{python manage.py check} 无问题；
+    \item \textbf{复现命令}：\code{pip install -r requirements.txt}、\code{python manage.py migrate}、\code{python manage.py createsuperuser}、\code{python manage.py runserver}，浏览器打开 \code{http://127.0.0.1:8000/}；README 里另写了初始两篇短文、演示账号与四种身份的操作顺序；
+    \item \textcolor{red}{\textbf{本人贡献}：独立完成 \code{Blog}/\code{blogs} 项目结构、四字段 \code{BlogPost} 模型、两个独立表单、发文与编辑视图、owner 权限判断、页面模板与样式，建库建账号并逐个演示四种访问规则，整理四张证据截图与本报告。}
+    \item \textbf{局限与改进}：目前只有本地 SQLite 与默认 Django 认证，未做部署、富文本编辑和评论；后续可补充文章分页与更细的权限提示。
+\end{itemize}
+
+\end{document}

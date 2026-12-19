@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Edit post{% endblock %}
+{% block content %}
+<section class="card">
+  <h2>Edit post</h2>
+  <p class="meta">Editing: {{ post.title }}</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn" type="submit">Save changes</button>
+  </form>
+</section>
+{% endblock %}

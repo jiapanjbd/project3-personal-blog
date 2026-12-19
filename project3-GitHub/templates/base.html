@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Jia Pan's Blog{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="site">
+    <div class="wrap">
+      <div class="brand">
+        <h1><a href="{% url 'blogs:index' %}">Jia Pan's Blog</a></h1>
+        <p class="tagline">Hi, I'm Jia Pan. I write about Python, machine learning and the small things I build while studying AI at Shenzhen University.</p>
+      </div>
+      <nav>
+        <a href="{% url 'blogs:index' %}">Home</a>
+        {% if user.is_authenticated %}
+          <span class="who">Signed in as {{ user.username }}</span>
+          <a href="{% url 'blogs:new_post' %}">New post</a>
+          <form class="inline" action="{% url 'logout' %}" method="post">{% csrf_token %}<button type="submit">Log out</button></form>
+        {% else %}
+          <span class="who">Guest</span>
+          <a href="{% url 'login' %}">Log in</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">{% block content %}{% endblock %}</main>
+  <footer class="wrap">Python Programming &middot; Project 3 &middot; Django personal blog</footer>
+</body>
+</html>
