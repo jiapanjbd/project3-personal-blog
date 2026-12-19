@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Edit refused{% endblock %}
+{% block content %}
+<section class="card">
+  <h2>Edit refused</h2>
+  <p>You are signed in as <strong>{{ user.username }}</strong>, but the post
+     &ldquo;<strong>{{ post.title }}</strong>&rdquo; belongs to <strong>{{ post.owner.username }}</strong>.</p>
+  <p>The edit view checks the signed-in user against the post owner before processing the form,
+     so this change is refused.</p>
+  <a class="btn" href="{% url 'blogs:index' %}">Back to homepage</a>
+</section>
+{% endblock %}

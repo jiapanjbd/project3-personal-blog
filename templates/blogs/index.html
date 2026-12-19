@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="card intro">
+  <h2>About the author</h2>
+  <p>Jia Pan (贾潘), an undergraduate in Artificial Intelligence at Shenzhen University. This blog collects short notes on Python programming, NumPy and what I learn from course projects.</p>
+</section>
+<section class="card">
+  <h2>All posts by date</h2>
+  {% for post in posts %}
+  <article class="post">
+    <h3><a href="{% url 'blogs:post_detail' post.id %}">{{ post.title }}</a></h3>
+    <p class="meta">{{ post.date_added|date:"Y-m-d H:i" }} &middot; by {{ post.owner.username }}</p>
+    <p>{{ post.text|truncatewords:30 }}</p>
+    <a class="more" href="{% url 'blogs:post_detail' post.id %}">Read full text &rarr;</a>
+  </article>
+  {% empty %}
+  <p>No posts yet.</p>
+  {% endfor %}
+</section>
+{% endblock %}
